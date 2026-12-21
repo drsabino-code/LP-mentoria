@@ -303,3 +303,47 @@ faqItems.forEach((item) => {
     }
   });
 });
+
+/* Caixas de seleção que se preenchem conforme a rolagem */
+(function () {
+  const lists = document.querySelectorAll("[data-scroll-check]");
+  const items = [];
+
+  lists.forEach((list) => {
+    list.querySelectorAll("li").forEach((li) => items.push(li));
+  });
+
+  if (!items.length) {
+    return;
+  }
+
+  function updateChecks() {
+    const trigger = window.innerHeight * 0.68;
+
+    items.forEach((li) => {
+      const rect = li.getBoundingClientRect();
+      li.classList.toggle("is-checked", rect.top < trigger);
+    });
+  }
+
+  let ticking = false;
+
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (ticking) {
+        return;
+      }
+
+      ticking = true;
+      window.requestAnimationFrame(() => {
+        updateChecks();
+        ticking = false;
+      });
+    },
+    { passive: true }
+  );
+
+  window.addEventListener("resize", updateChecks);
+  updateChecks();
+})();
